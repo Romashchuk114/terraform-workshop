@@ -1,0 +1,45 @@
+# Workflow, der alles aus workshop-3 in AWS wieder löscht
+name: Terraform Destroy
+
+# Startet nur manuell; zur Sicherheit muss man "destroy" eintippen
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Zum Bestätigen "destroy" eintippen'
+        required: true
+
+# AWS-Zugangsdaten aus den GitHub Secrets, Terraform liest sie automatisch
+env:
+  AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+  AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+  AWS_SESSION_TOKEN: ${{ secrets.AWS_SESSION_TOKEN }}
+  AWS_REGION: us-east-1
+
+jobs:
+  destroy:
+    # Läuft nur, wenn wirklich "destroy" eingegeben wurde
+    if: inputs.confirm == 'destroy'
+    runs-on: ubuntu-latest
+
+    # Alle Befehle laufen im Ordner workshop-3
+    defaults:
+      run:
+        working-directory: workshop-3
+
+    steps:
+      # Lädt den Code aus dem Repository auf den Runner
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # Installiert Terraform auf dem Runner
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+
+      # Verbindet sich mit dem S3-Backend, um den aktuellen State zu lesen
+      - name: Terraform Init
+        run: terraform init
+
+      # Löscht alle Ressourcen, die im State stehen, ohne Rückfrage
+      - name: Terraform Destroy
+        run: terraform destroy -auto-approve

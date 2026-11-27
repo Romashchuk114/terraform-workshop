@@ -1,0 +1,51 @@
+# Workflow, der die Terraform-Konfiguration aus workshop-3 in AWS erstellt
+name: Terraform Apply
+
+# Startet nur manuell (GitHub -> Actions -> "Run workflow")
+on:
+  workflow_dispatch:
+
+# AWS-Zugangsdaten aus den GitHub Secrets, Terraform liest sie automatisch
+env:
+  AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+  AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+  AWS_SESSION_TOKEN: ${{ secrets.AWS_SESSION_TOKEN }}
+  AWS_REGION: us-east-1
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+
+    # Alle Befehle laufen im Ordner workshop-3
+    defaults:
+      run:
+        working-directory: workshop-3
+
+    steps:
+      # Lädt den Code aus dem Repository auf den Runner
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # Installiert Terraform auf dem Runner
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+
+      # Lädt den AWS-Provider und verbindet sich mit dem S3-Backend
+      - name: Terraform Init
+        run: terraform init
+
+      # Prüft den Code auf Fehler
+      - name: Terraform Validate
+        run: terraform validate
+
+      # Berechnet, was erstellt werden muss, und speichert den Plan
+      - name: Terraform Plan
+        run: terraform plan -out=tfplan
+
+      # Führt genau diesen Plan ohne Rückfrage aus
+      - name: Terraform Apply
+        run: terraform apply -auto-approve tfplan
+
+      # Zeigt die Outputs (DNS-Adresse des Load Balancers) im Log an
+      - name: Terraform Output
+        run: terraform output
