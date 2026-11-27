@@ -10,7 +10,7 @@ terraform {
   # Der State liegt nicht mehr lokal, sondern in einem S3-Bucket,
   # damit dein Mac und GitHub Actions denselben Stand sehen
   backend "s3" {
-    bucket       = "tfstate-andrij-12345" # <-- durch deinen Bucket-Namen ersetzen
+    bucket       = "tfstate-andrij-114" # <-- durch deinen Bucket-Namen ersetzen
     key          = "workshop-3/terraform.tfstate"
     region       = "us-east-1"
     use_lockfile = true # sperrt den State, solange jemand daran arbeitet
